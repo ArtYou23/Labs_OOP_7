@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Labs_OOP_6)
+project(Labs_OOP_7)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(MSVC)
     add_compile_options(/std:c++latest)
 else()
-    add_compile_options(-std=c++20)
+    add_compile_options(-std=c++20 -pthread)
 endif()
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -21,88 +21,74 @@ include(FetchContent)
 FetchContent_Declare(
     googletest
     GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG v1.15.0
+    GIT_TAG v1.14.0
 )
-
 FetchContent_MakeAvailable(googletest)
 
 # Основное приложение
-add_executable(DungeonEditor
+add_executable(DungeonSimulator
     src/main.cpp
     
     # Core
     src/core/DungeonMap.cpp
-    src/core/BattleSimulator.cpp
     
     # NPC
     src/npc/NPC.cpp
     src/npc/Bear.cpp
     src/npc/Bittern.cpp
     src/npc/Desman.cpp
-    src/npc/NPCFactory.cpp
     
-    # Patterns
-    src/patterns/visitor/FightVisitor.cpp
-    src/patterns/observer/KillNotifier.cpp
-    src/patterns/observer/ConsoleLogger.cpp
-    src/patterns/observer/FileLogger.cpp
+    # BattleSimulator (если отдельно нужен)
+    src/core/BattleSimulator.cpp
     
     # Utils
-    src/utils/FileManager.cpp
+    src/utils/Random.cpp
 )
 
 # Директории с заголовками для основного приложения
-target_include_directories(DungeonEditor PRIVATE
-    src
-    src/core
-    src/npc
-    src/patterns
-    src/patterns/visitor
-    src/patterns/observer
-    src/utils
+target_include_directories(DungeonSimulator PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/npc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils
 )
 
-target_compile_features(DungeonEditor PRIVATE cxx_std_20)
+if(NOT MSVC)
+    target_link_libraries(DungeonSimulator pthread)
+endif()
 
 # Тесты
-add_executable(tests 
+add_executable(tests
     tests/test_main.cpp
     
     # Core
     src/core/DungeonMap.cpp
-    src/core/BattleSimulator.cpp
     
     # NPC
     src/npc/NPC.cpp
     src/npc/Bear.cpp
     src/npc/Bittern.cpp
     src/npc/Desman.cpp
-    src/npc/NPCFactory.cpp
-    
-    # Patterns
-    src/patterns/visitor/FightVisitor.cpp
-    src/patterns/observer/KillNotifier.cpp
-    src/patterns/observer/ConsoleLogger.cpp
-    src/patterns/observer/FileLogger.cpp
     
     # Utils
-    src/utils/FileManager.cpp
+    src/utils/Random.cpp
 )
 
 # Директории с заголовками для тестов
 target_include_directories(tests PRIVATE
-    src
-    src/core
-    src/npc
-    src/patterns
-    src/patterns/visitor
-    src/patterns/observer
-    src/utils
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/npc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils
 )
 
-target_compile_features(tests PRIVATE cxx_std_20)
-target_link_libraries(tests PRIVATE GTest::gtest_main)
+# Связываем с gtest
+target_link_libraries(tests PRIVATE gtest gtest_main)
 
-# Включение тестирования
+if(NOT MSVC)
+    target_link_libraries(tests pthread)
+endif()
+
+# Включаем тестирование
 enable_testing()
-add_test(NAME Labs_OOP_6_Tests COMMAND tests)
+add_test(NAME Labs_OOP_7_Tests COMMAND tests)

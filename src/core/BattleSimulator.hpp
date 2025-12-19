@@ -1,22 +1,37 @@
 #pragma once
 #include <memory>
-#include <vector>
-#include "../utils/forward_decls.hpp"
-#include "../patterns/observer/KillNotifier.hpp"
-#include "../patterns/visitor/FightVisitor.hpp"
+#include <queue>
+#include <thread>
+#include <atomic>
+#include <mutex>
+#include <condition_variable>
+#include "DungeonMap.hpp"
 
-class DungeonMap;
+struct FightTask {
+    std::shared_ptr<NPC> a;
+    std::shared_ptr<NPC> b;
+};
 
 class BattleSimulator {
 private:
     std::shared_ptr<DungeonMap> map;
-    std::shared_ptr<KillNotifier> notifier;
+    std::atomic<bool> running;
+    std::queue<FightTask> fights;
+    std::mutex fightMutex;
+    std::condition_variable cv;
+    
+    std::thread moveThread;
+    std::thread fightThread;
+    std::thread printThread;
+    
+    void moveNPCs();
+    void processFights();
+    void printMap();
     
 public:
     BattleSimulator(std::shared_ptr<DungeonMap> map);
+    ~BattleSimulator();
     
-    void simulate(int range);
-    
-private:
-    void fightPair(NPCptr a, NPCptr b);
+    void run();
+    void stop();
 };

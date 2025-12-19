@@ -1,29 +1,42 @@
 #pragma once
-#include <memory>
 #include <string>
-#include "../core/Position.hpp"
+#include <memory>
+#include <vector>
+#include <cmath>  // Добавляем для sqrt
 
-class IVisitor;
+struct Position {
+    int x, y;
+    
+    Position(int x = 0, int y = 0) : x(x), y(y) {}
+    
+    double distanceTo(const Position& other) const {
+        int dx = x - other.x;
+        int dy = y - other.y;
+        return std::sqrt(dx*dx + dy*dy);
+    }
+};
 
-class NPC : public std::enable_shared_from_this<NPC> {
+class NPC {
 protected:
     std::string name;
     Position position;
+    bool alive;
+    int moveDistance;
+    int killDistance;
     
 public:
-    NPC(const std::string& name, int x, int y);
+    NPC(const std::string& name, int x, int y, int moveDist, int killDist);
     virtual ~NPC() = default;
     
-    std::string getName() const { return name; }
-    Position getPosition() const { return position; }
+    virtual void move(int dx, int dy);
     virtual std::string getType() const = 0;
     
-    virtual void accept(std::shared_ptr<IVisitor> visitor, 
-                        std::shared_ptr<NPC> other) = 0;
+    bool isAlive() const { return alive; }
+    void kill() { alive = false; }
+    Position getPosition() const { return position; }
+    std::string getName() const { return name; }
+    int getMoveDistance() const { return moveDistance; }
+    int getKillDistance() const { return killDistance; }
     
     virtual std::string serialize() const;
-    
-    bool canAttack(const NPC& other, int range) const {
-        return position.distanceTo(other.position) <= range;
-    }
 };
